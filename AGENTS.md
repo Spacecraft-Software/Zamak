@@ -63,11 +63,12 @@ OpenAI Codex CLI, Cursor, Aider, and similar tools.
 ## CLI conformance
 
 Every host CLI binary (`zamak-cli` today, future ones the same)
-must conform to `SS-SFRS-SPACECRAFT-SOFTWARE-CLI v1.0.0`:
+must conform to the Spacecraft Software Dual-Mode Self-Documenting
+CLI Standard (v1.0.0):
 
 - `--json` / `--format` / structured JSON error envelope on stderr
 - `schema` and `describe` sub-commands
-- Exit codes 0/1/2/3/4/5 as documented in the SFRS
+- Exit codes 0/1/2/3/4/5 as documented in the CLI Standard
 - `--dry-run` on every write command, idempotent re-runs
 - `AI_AGENT` / `AGENT` / `CI` env detection
 - `NO_COLOR` / `FORCE_COLOR` / `CLICOLOR` precedence

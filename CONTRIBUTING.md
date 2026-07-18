@@ -22,7 +22,7 @@ the machine / agent side.
   ```
 - **Commit messages:** short imperative-mood subject (≤72 chars),
   blank line, then a body explaining the *why*. Reference the
-  affected TODO.md item (e.g. `RG-3`, `SFRS-4`) in the subject when
+  affected TODO.md item (e.g. `RG-3`, `CLISTD-4`) in the subject when
   applicable.
 - **Branching:** feature branches off `main`, squash-or-rebase merge.
 
@@ -75,7 +75,7 @@ Before opening a PR:
       `options(...)`, and ≤ 20 instructions per block.
 - [ ] New address arithmetic uses `checked_add` / `checked_sub` /
       `div_ceil` or an address newtype from `zamak_core::addr`.
-- [ ] New CLI features honour SFRS §3–§11 (global flags,
+- [ ] New CLI features honour the CLI Standard §3–§11 (global flags,
       JSON envelope, exit-code map, structured errors).
 - [ ] `CHANGELOG.md` has a new entry under `## [Unreleased]`.
 - [ ] `TODO.md` has been updated if the change clears a tracked
@@ -83,8 +83,8 @@ Before opening a PR:
 
 ## CLI-specific expectations
 
-`zamak-cli` conforms to `SS-SFRS-SPACECRAFT-SOFTWARE-CLI v1.0.0`. New sub-
-commands must:
+`zamak-cli` conforms to the Spacecraft Software Dual-Mode Self-Documenting
+CLI Standard (v1.0.0). New sub-commands must:
 
 1. Register a `CommandSpec` in `src/schema.rs`.
 2. Live in their own module under `src/commands/`.

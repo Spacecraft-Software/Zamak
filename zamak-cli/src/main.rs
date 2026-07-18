@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 Mohamed Hammad
 
-//! ZAMAK host-side CLI tool — dual-mode (human + agent) per
-//! SS-SFRS-SPACECRAFT-SOFTWARE-CLI v1.0.0.
+//! ZAMAK host-side CLI tool — dual-mode (human + agent) per the
+//! Spacecraft Software Dual-Mode Self-Documenting CLI Standard (v1.0.0).
 //!
 //! # Commands
 //!
 //! - `zamak install`        — Write stage1 MBR + stage2 location (FR-CLI-001)
 //! - `zamak enroll-config`  — Compute BLAKE2B config hash and patch EFI binary (FR-CLI-002)
 //! - `zamak sbom`           — Produce an SPDX 2.3 JSON document (FR-CLI-003)
-//! - `zamak schema [cmd]`   — Emit JSON Schema (SFRS §6.1)
-//! - `zamak describe`       — Emit capability manifest (SFRS §6.2)
-//! - `zamak completions`    — Emit shell completion script (SFRS §8.1)
+//! - `zamak schema [cmd]`   — Emit JSON Schema (CLI Standard §6.1)
+//! - `zamak describe`       — Emit capability manifest (CLI Standard §6.2)
+//! - `zamak completions`    — Emit shell completion script (CLI Standard §8.1)
 //!
 //! # Global flags (every command)
 //!
@@ -43,7 +43,7 @@ use crate::output::OutputPolicy;
 
 fn main() {
     // UTF-8 everywhere. On Windows this would set the console code
-    // page to 65001 (SFRS §2.3.2); on Unix it's a no-op because the
+    // page to 65001 (CLI Standard §2.3.2); on Unix it's a no-op because the
     // locale already guarantees UTF-8 under any sane configuration.
     #[cfg(windows)]
     unsafe {

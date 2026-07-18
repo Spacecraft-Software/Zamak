@@ -107,8 +107,8 @@ for the full 4-arch UEFI asset set.
   plus one `ZAMAK_TSC_MHZ=<n>` discovered via CPUID 0x16
   (`unknown` when unavailable, as in QEMU). New
   `zamak-cli bench parse-serial [--tsc-mhz <mhz>] [<path>]`
-  sub-command ingests a captured UEFI serial log and emits an
-  SFRS envelope whose `data.phases[]` carries `{phase, tsc,
+  sub-command ingests a captured UEFI serial log and emits the
+  response envelope whose `data.phases[]` carries `{phase, tsc,
   delta_cycles[, delta_ns]}` per checkpoint. With this, the
   bare-metal perf leg of M6-3 is a one-shot: capture
   `-serial` on real hardware, feed through the parser, compare
@@ -353,7 +353,7 @@ is isolated to a single instruction and documented in M1-16.
 
 ## [0.7.0] - 2026-04-21
 
-First cut of the dual-mode host CLI (SFRS v1.0.0), multi-arch UEFI
+First cut of the dual-mode host CLI (the CLI Standard v1.0.0), multi-arch UEFI
 paging for AArch64 + RISC-V 64, and the coverage / Miri / FreeBSD
 compliance bundle. M0–M5 functionally complete; M6-1 blocked on
 rustc upstream `loongarch64-unknown-uefi` support; M6-3 awaits
@@ -400,13 +400,13 @@ bare-metal perf validation.
   - `zamak-uefi::paging` — arch-dispatching `build(boot_services, kernel) -> u64` that returns the per-arch root-table physical address (PML4 on x86, L0 on AArch64, Sv48 root on RISC-V, PGDH on LoongArch)
   - `zamak-uefi::main` refactored: deleted `stub_entry` and all `#[cfg(target_arch = "x86_64")]` gates on the shared boot path. Single arch-neutral entry point now dispatches through `paging::build` and `handoff::jump_to_kernel`. `cargo check --target aarch64-unknown-uefi` and `riscv64gc-unknown-none-elf` both clean.
   - `Permissions::KERNEL_LOAD_AREA` — RWX coarse preset for kernel-image mapping parity across arches until per-PHDR splitting is implemented
-- **SFRS dual-mode CLI** — `zamak-cli` now conforms to `SS-SFRS-SPACECRAFT-SOFTWARE-CLI v1.0.0`:
+- **Dual-mode CLI (CLI Standard)** — `zamak-cli` now conforms to the Spacecraft Software Dual-Mode Self-Documenting CLI Standard (v1.0.0):
   - Global flags: `--json`, `--format <human|json|jsonl|yaml|csv|explore>`, `--fields`, `--dry-run`, `--verbose`, `--quiet`, `--color`, `--no-color`, `--yes`, `--force`, `--print0`
   - JSON envelope `{metadata:{tool,version,command,timestamp}, data:...}` via `OutputPolicy::emit`
   - Structured error envelope on stderr (`error.code/exit_code/message/hint/timestamp/command/docs_url/io_kind`) with stable `UPPER_SNAKE_CASE` codes
-  - Expanded exit-code map: 0/1/2/3/4/5 per SFRS §3.2
+  - Expanded exit-code map: 0/1/2/3/4/5 per the CLI Standard §3.2
   - `zamak schema [<command>]` — JSON Schema Draft 2020-12 introspection
-  - `zamak describe` — capability manifest (SFRS §6.2)
+  - `zamak describe` — capability manifest (CLI Standard §6.2)
   - `zamak completions <bash|zsh|fish|nushell>` — shell completion scripts
   - Agent-env detection (`AI_AGENT` / `AGENT` / `CI` / `TERM=dumb`) forces json + no-color + no-TUI + no-prompts
   - Color policy: NO_COLOR / FORCE_COLOR / CLICOLOR / `--color` precedence per §4.4
@@ -416,7 +416,7 @@ bare-metal perf validation.
   - UTF-8 without BOM throughout; ANSI escapes suppressed in every machine mode
 - `--format explore` TUI (feature-gated behind Cargo feature `tui`, `ratatui` 0.29 + `crossterm` 0.28) with CUA + Vim keybindings, `/` filter, `s` sort, Enter detail, `e` export; graceful JSON fallback when feature disabled, under `AI_AGENT=1`, or on non-TTY
 - Context files at `Zamak/` repo root: `CLAUDE.md`, `AGENTS.md`, `SKILL.md`, `CONTRIBUTING.md`
-- Integration test matrix in `zamak-cli/tests/sfrs_conformance.rs` covering exit codes, TTY/non-TTY, `AI_AGENT=1`, `--dry-run`, control-char rejection, UTF-8 encoding, ANSI suppression, JSON Schema shape, `describe` enumeration
+- Integration test matrix in `zamak-cli/tests/cli_standard_conformance.rs` covering exit codes, TTY/non-TTY, `AI_AGENT=1`, `--dry-run`, control-char rejection, UTF-8 encoding, ANSI suppression, JSON Schema shape, `describe` enumeration
 - Crate rename: `libzamak` -> `zamak-core`, `zamak-loader` -> `zamak-uefi` (PRD §4.1)
 - Converted all `.asm` files to `global_asm!` in Rust source files (Spacecraft Software Standard §3.2)
 - Added `rustfmt.toml` project formatting configuration

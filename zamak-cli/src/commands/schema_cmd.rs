@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Mohamed Hammad
 
 //! `zamak schema [<command>]` — emit JSON Schema Draft 2020-12 for
-//! the whole tool or a specific sub-command (SFRS §6.1).
+//! the whole tool or a specific sub-command (CLI Standard §6.1).
 
 use crate::error::CliError;
 use crate::json::Value;

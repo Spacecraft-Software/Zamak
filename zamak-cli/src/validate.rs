@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 Mohamed Hammad
 
-//! Input-hardening helpers (SFRS §7).
+//! Input-hardening helpers (CLI Standard §7).
 //!
 //! Agent-originated arguments are untrusted: they may carry
 //! path-traversal attempts, embedded control characters, absurd
@@ -36,8 +36,8 @@ pub fn reject_control_chars(label: &str, s: &str) -> Result<(), CliError> {
 }
 
 /// Bounds-checks an integer argument. Returns `CliError::invalid` if
-/// the value is out of the `[min, max]` closed range. Uses the SFRS
-/// `INVALID_ARGUMENT` code (exit 2).
+/// the value is out of the `[min, max]` closed range. Uses the CLI
+/// Standard's `INVALID_ARGUMENT` code (exit 2).
 pub fn check_bounds<T>(label: &str, value: T, min: T, max: T) -> Result<(), CliError>
 where
     T: PartialOrd + std::fmt::Display,
@@ -89,7 +89,7 @@ pub fn safe_path(label: &str, path: &str, allowed: &[&Path]) -> Result<PathBuf, 
 
 /// Asks the user to confirm a destructive operation. In non-TTY
 /// (agent / CI / piped) contexts this defaults to DENY unless
-/// `--yes` / `--force` was passed (SFRS §7.2 item 20).
+/// `--yes` / `--force` was passed (CLI Standard §7.2 item 20).
 pub fn confirm_destructive(
     label: &str,
     stdin_is_tty: bool,

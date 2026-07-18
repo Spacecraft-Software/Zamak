@@ -3,7 +3,7 @@
 
 //! Agent / CI / TTY / terminal-capability detection.
 //!
-//! Implements SFRS §9.1 (standardized env vars) and §4.1 (mode
+//! Implements the CLI Standard §9.1 (standardized env vars) and §4.1 (mode
 //! detection precedence). Pure `std`, no external deps. POSIX-first:
 //! `isatty` is called on Unix; Windows falls back to
 //! "not a TTY" to bias toward machine mode.
@@ -93,7 +93,7 @@ fn is_tty(fd: Fd) -> bool {
 
 #[cfg(not(unix))]
 fn is_tty(_fd: Fd) -> bool {
-    // SFRS §2.3.3: POSIX-first. Non-POSIX platforms bias toward
+    // CLI Standard §2.3.3: POSIX-first. Non-POSIX platforms bias toward
     // machine mode (return false) so that agents get JSON by default.
     false
 }

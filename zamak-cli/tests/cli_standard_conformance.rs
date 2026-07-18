@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 Mohamed Hammad
 
-//! SFRS §11.1 compliance matrix — integration-level tests that
+//! CLI Standard §11.1 compliance matrix — integration-level tests that
 //! exercise the `zamak` binary end-to-end.
 //!
 //! Every test invokes the compiled `zamak` binary via `std::process::
-//! Command` and asserts SFRS-mandated behaviour:
+//! Command` and asserts behaviour mandated by the CLI Standard:
 //!
 //! - Exit-code correctness (§3.2 / §11.1 Exit-Code Tests)
 //! - TTY / non-TTY mode switching (§4.1 / §11.1)

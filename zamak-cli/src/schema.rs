@@ -4,8 +4,8 @@
 //! JSON Schema (Draft 2020-12) definitions for every sub-command.
 //!
 //! Single source of truth consumed by:
-//! - `zamak schema` (SFRS §6.1)
-//! - `zamak describe` (SFRS §6.2)
+//! - `zamak schema` (CLI Standard §6.1)
+//! - `zamak describe` (CLI Standard §6.2)
 //! - a future `zamak mcp` server, once the sub-command count exceeds
 //!   the §3.8 threshold (>10).
 

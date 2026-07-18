@@ -9,7 +9,7 @@ pub const TOOL_NAME: &str = "zamak";
 pub const TOOL_VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const DOCS_BASE: &str = "https://SpacecraftSoftware.org/zamak/docs";
 
-/// Builds the `metadata` portion of the JSON envelope per SFRS §4.3.
+/// Builds the `metadata` portion of the JSON envelope per the CLI Standard §4.3.
 pub fn envelope_metadata(command: &str) -> Value {
     obj([
         ("tool", Value::str(TOOL_NAME)),
@@ -20,7 +20,7 @@ pub fn envelope_metadata(command: &str) -> Value {
 }
 
 /// Reconstructs the invocation string for the error envelope
-/// `command` field (SFRS §3.5). Joins argv with single spaces,
+/// `command` field (CLI Standard §3.5). Joins argv with single spaces,
 /// quoting any arg that contains whitespace.
 pub fn command_line(argv: &[String]) -> String {
     argv.iter()

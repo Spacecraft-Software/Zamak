@@ -31,7 +31,7 @@ pub fn run(
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
-            // The SFRS-8 global `--version` would shadow this one if we
+            // The CLISTD-8 global `--version` would shadow this one if we
             // reused the name; accept `--release-version` (canonical) and
             // keep `--version` as a legacy alias only inside the sbom
             // argument window (after the sub-command name).

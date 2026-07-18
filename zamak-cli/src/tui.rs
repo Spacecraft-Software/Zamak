@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 Mohamed Hammad
 
-//! `--format explore` TUI browser (SFRS §5).
+//! `--format explore` TUI browser (CLI Standard §5).
 //!
 //! Built on `ratatui` + `crossterm`, gated behind the `tui` Cargo
 //! feature so that headless/server builds can omit the TUI stack.

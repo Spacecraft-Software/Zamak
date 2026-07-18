@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 Mohamed Hammad
 
-//! `zamak describe` — capability manifest (SFRS §6.2).
+//! `zamak describe` — capability manifest (CLI Standard §6.2).
 
 use crate::error::CliError;
 use crate::json::{obj, Value};

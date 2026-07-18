@@ -5,8 +5,8 @@
 //! TSC-based boot-phase instrumentation `zamak-uefi` emits to
 //! COM1 (M6-3 part 1).
 //!
-//! Reads a UEFI serial log (file path or stdin) and emits an
-//! SFRS-canonical JSON envelope whose `data` payload is:
+//! Reads a UEFI serial log (file path or stdin) and emits the
+//! CLI Standard's canonical JSON envelope whose `data` payload is:
 //!
 //! ```json
 //! {

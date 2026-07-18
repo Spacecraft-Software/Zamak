@@ -198,7 +198,7 @@ SPDX-FileCopyrightText: 2026 Mohamed Hammad
 |---|--------|------|
 | M6-1 | `[~]` | LoongArch64 UEFI boot path — `arch::loongarch64::paging::PageTableBuilder` (4-level PGDH, MAT-encoded cache policy, PLV/NX encoding) + `paging::loongarch64::build` + `handoff::jump_to_kernel` (CRMD clear IE, PGDH, STLB flush) all implemented and compile for `loongarch64-unknown-none`; 5 new paging tests pass. Full `cargo check --target loongarch64-unknown-uefi` blocked on rustc upstream — the target does not yet exist (`uefi-services` uses the `efiapi` ABI which is unsupported on `loongarch64-unknown-none`) |
 | M6-2 | `[✓]` | `BOOTLOONGARCH64.EFI` — `release.yml` matrix entry for `loongarch64-unknown-none` executed by `v0.7.0` tag push on 2026-04-21 |
-| M6-3 | `[~]` | Performance tuning — LTO + `codegen-units = 1` + `panic = abort` in release profile; CI `size-gate` enforces ≤120% size target. **Part 1 (instrumentation) landed**: `zamak-uefi` emits `ZAMAK_PHASE=<name> tsc=<u64>` + `ZAMAK_TSC_MHZ=<n>` markers at 6 boot phases (uefi_entry / config_parsed / menu_finished / kernel_loaded / requests_fulfilled / pre_exit_boot_services) via `rdtsc()`; new `zamak-cli bench parse-serial [--tsc-mhz <n>] [<path>]` sub-command ingests a captured UEFI serial log and emits an SFRS envelope with `{tsc_mhz, phases:[{phase, tsc, delta_cycles, delta_ns}]}`. Hardware leg (Part 2) still needed: boot a USB stick (`target/esp.img` or any assembled image works as-is) on a physical x86-64 UEFI machine with COM1 captured, feed the log through `zamak bench parse-serial`, and compare Δ-ns against Limine v10.x on the same hardware. |
+| M6-3 | `[~]` | Performance tuning — LTO + `codegen-units = 1` + `panic = abort` in release profile; CI `size-gate` enforces ≤120% size target. **Part 1 (instrumentation) landed**: `zamak-uefi` emits `ZAMAK_PHASE=<name> tsc=<u64>` + `ZAMAK_TSC_MHZ=<n>` markers at 6 boot phases (uefi_entry / config_parsed / menu_finished / kernel_loaded / requests_fulfilled / pre_exit_boot_services) via `rdtsc()`; new `zamak-cli bench parse-serial [--tsc-mhz <n>] [<path>]` sub-command ingests a captured UEFI serial log and emits the response envelope with `{tsc_mhz, phases:[{phase, tsc, delta_cycles, delta_ns}]}`. Hardware leg (Part 2) still needed: boot a USB stick (`target/esp.img` or any assembled image works as-is) on a physical x86-64 UEFI machine with COM1 captured, feed the log through `zamak bench parse-serial`, and compare Δ-ns against Limine v10.x on the same hardware. |
 | M6-4 | `[✓]` | Full rustdoc — zero warnings on `cargo doc --no-deps` for zamak-core / theme / proto / cli / macros |
 
 ---
@@ -216,27 +216,27 @@ SPDX-FileCopyrightText: 2026 Mohamed Hammad
 
 ---
 
-## SFRS — Dual-Mode CLI (SS-SFRS-SPACECRAFT-SOFTWARE-CLI v1.0.0) — zamak-cli
+## CLI Standard — Dual-Mode CLI (Spacecraft Software Dual-Mode Self-Documenting CLI Standard v1.0.0) — zamak-cli
 
 | # | Status | Task |
 |---|--------|------|
-| SFRS-1 | `[✓]` | §3.1 / §4.1: global `--json` flag + `--format <json\|jsonl\|yaml\|csv\|explore>` with TTY auto-detect (json default when piped, under `AI_AGENT=1`, or `CI=true`) |
-| SFRS-2 | `[✓]` | §3.2: full exit-code map (0 success / 1 general / 2 usage / 3 not-found / 4 permission / 5 conflict + reserved 6 rate-limited) via `error::ErrorCode` |
-| SFRS-3 | `[✓]` | §3.3: `--dry-run` on `install` and `enroll-config`; idempotent re-runs short-circuit (byte-identical MBR → no-op; existing hash already enrolled → no-op) |
-| SFRS-4 | `[✓]` | §3.4 / §6.1: `zamak schema [<command>]` emits JSON Schema Draft 2020-12 (input, output, exit codes, examples) — single source of truth in `schema.rs` |
-| SFRS-5 | `[✓]` | §3.4 / §6.2: `zamak describe` emits capability manifest (commands, supports_json, supports_dry_run, idempotent, destructive, formats, mcp_available, tui_feature) |
-| SFRS-6 | `[✓]` | §3.5 / §4.3: structured JSON error envelope on stderr (`error.code`/`exit_code`/`message`/`hint`/`timestamp`/`command`/`docs_url`/`io_kind`) with stable `UPPER_SNAKE_CASE` codes via `error::emit` |
-| SFRS-7 | `[✓]` | §3.6: stdout=data / stderr=diagnostics split; `--fields a,b,c` projection via `Value::project`; `--format jsonl` streams each data row as one line |
-| SFRS-8 | `[✓]` | §3.7: noun-verb hierarchy with shared globals (`--json`, `--format`, `--fields`, `--dry-run`, `--verbose`, `--quiet`, `--color`, `--no-color`, `--yes`, `--force`, `--print0`); aliases hidden from `describe` / `schema` output |
-| SFRS-9 | `[✓]` | §4.2 / §4.4: Spacecraft Software six-token palette via 24-bit ANSI (`output::Palette`); NO_COLOR / FORCE_COLOR / CLICOLOR / `--color={auto,always,never}` precedence; ANSI suppressed in every machine mode |
-| SFRS-10 | `[✓]` | §4.3: top-level JSON envelope `{metadata:{tool,version,command,timestamp}, data:...}` produced by `OutputPolicy::emit`; snake_case canonical; ISO 8601 strings; JSON null for missing values |
-| SFRS-11 | `[✓]` | §5: `--format explore` TUI via `ratatui` 0.29 + `crossterm` 0.28 behind Cargo feature `tui`; alt-screen; CUA + Vim keybinds (`↑↓`/`jk`, `/` filter, `s` sort, Enter detail, `e` export); TTY + non-agent guard with JSON fallback. Feature build verified clean (`cargo check --features tui`); all 95 zamak-cli tests still pass with the feature enabled |
-| SFRS-12 | `[✓]` | §6.3: `CLAUDE.md`, `AGENTS.md`, `SKILL.md`, `CONTRIBUTING.md` at `Zamak/` repo root per Spacecraft Software context-file format |
-| SFRS-13 | `[✓]` | §7.2: `validate` module — path canonicalization + allow-list (`safe_path`), control-byte rejection (`reject_control_chars`), numeric bounds (`check_bounds`), `--yes`/`--force` required for destructive ops in non-TTY (`confirm_destructive`) |
-| SFRS-14 | `[✓]` | §8.1 / §8.4: POSIX text records; `--print0` / `-0` global flag wired; `zamak completions <shell>` sub-command emits bash / zsh / fish / nushell scripts |
-| SFRS-15 | `[✓]` | §8.3: PowerShell-friendly JSON — single document (not NDJSON unless explicit), single-line stderr errors (`to_compact`), UTF-8 without BOM, Windows startup sets console CP 65001 via `SetConsoleOutputCP` |
-| SFRS-16 | `[✓]` | §9.1: agent-env detection — `AI_AGENT` / `AGENT` / `CI` / `TERM=dumb` force json + no-color + no-TUI + no-prompts; captured once in `EnvSnapshot::capture` |
-| SFRS-17 | `[✓]` | §11.1: integration test matrix in `zamak-cli/tests/sfrs_conformance.rs` — exit codes, TTY/non-TTY, `AI_AGENT=1`, `--dry-run`, control-char rejection, UTF-8 encoding, ANSI suppression, JSON Schema shape, describe enumeration |
+| CLISTD-1 | `[✓]` | §3.1 / §4.1: global `--json` flag + `--format <json\|jsonl\|yaml\|csv\|explore>` with TTY auto-detect (json default when piped, under `AI_AGENT=1`, or `CI=true`) |
+| CLISTD-2 | `[✓]` | §3.2: full exit-code map (0 success / 1 general / 2 usage / 3 not-found / 4 permission / 5 conflict + reserved 6 rate-limited) via `error::ErrorCode` |
+| CLISTD-3 | `[✓]` | §3.3: `--dry-run` on `install` and `enroll-config`; idempotent re-runs short-circuit (byte-identical MBR → no-op; existing hash already enrolled → no-op) |
+| CLISTD-4 | `[✓]` | §3.4 / §6.1: `zamak schema [<command>]` emits JSON Schema Draft 2020-12 (input, output, exit codes, examples) — single source of truth in `schema.rs` |
+| CLISTD-5 | `[✓]` | §3.4 / §6.2: `zamak describe` emits capability manifest (commands, supports_json, supports_dry_run, idempotent, destructive, formats, mcp_available, tui_feature) |
+| CLISTD-6 | `[✓]` | §3.5 / §4.3: structured JSON error envelope on stderr (`error.code`/`exit_code`/`message`/`hint`/`timestamp`/`command`/`docs_url`/`io_kind`) with stable `UPPER_SNAKE_CASE` codes via `error::emit` |
+| CLISTD-7 | `[✓]` | §3.6: stdout=data / stderr=diagnostics split; `--fields a,b,c` projection via `Value::project`; `--format jsonl` streams each data row as one line |
+| CLISTD-8 | `[✓]` | §3.7: noun-verb hierarchy with shared globals (`--json`, `--format`, `--fields`, `--dry-run`, `--verbose`, `--quiet`, `--color`, `--no-color`, `--yes`, `--force`, `--print0`); aliases hidden from `describe` / `schema` output |
+| CLISTD-9 | `[✓]` | §4.2 / §4.4: Spacecraft Software six-token palette via 24-bit ANSI (`output::Palette`); NO_COLOR / FORCE_COLOR / CLICOLOR / `--color={auto,always,never}` precedence; ANSI suppressed in every machine mode |
+| CLISTD-10 | `[✓]` | §4.3: top-level JSON envelope `{metadata:{tool,version,command,timestamp}, data:...}` produced by `OutputPolicy::emit`; snake_case canonical; ISO 8601 strings; JSON null for missing values |
+| CLISTD-11 | `[✓]` | §5: `--format explore` TUI via `ratatui` 0.29 + `crossterm` 0.28 behind Cargo feature `tui`; alt-screen; CUA + Vim keybinds (`↑↓`/`jk`, `/` filter, `s` sort, Enter detail, `e` export); TTY + non-agent guard with JSON fallback. Feature build verified clean (`cargo check --features tui`); all 95 zamak-cli tests still pass with the feature enabled |
+| CLISTD-12 | `[✓]` | §6.3: `CLAUDE.md`, `AGENTS.md`, `SKILL.md`, `CONTRIBUTING.md` at `Zamak/` repo root per Spacecraft Software context-file format |
+| CLISTD-13 | `[✓]` | §7.2: `validate` module — path canonicalization + allow-list (`safe_path`), control-byte rejection (`reject_control_chars`), numeric bounds (`check_bounds`), `--yes`/`--force` required for destructive ops in non-TTY (`confirm_destructive`) |
+| CLISTD-14 | `[✓]` | §8.1 / §8.4: POSIX text records; `--print0` / `-0` global flag wired; `zamak completions <shell>` sub-command emits bash / zsh / fish / nushell scripts |
+| CLISTD-15 | `[✓]` | §8.3: PowerShell-friendly JSON — single document (not NDJSON unless explicit), single-line stderr errors (`to_compact`), UTF-8 without BOM, Windows startup sets console CP 65001 via `SetConsoleOutputCP` |
+| CLISTD-16 | `[✓]` | §9.1: agent-env detection — `AI_AGENT` / `AGENT` / `CI` / `TERM=dumb` force json + no-color + no-TUI + no-prompts; captured once in `EnvSnapshot::capture` |
+| CLISTD-17 | `[✓]` | §11.1: integration test matrix in `zamak-cli/tests/cli_standard_conformance.rs` — exit codes, TTY/non-TTY, `AI_AGENT=1`, `--dry-run`, control-char rejection, UTF-8 encoding, ANSI suppression, JSON Schema shape, describe enumeration |
 
 **Out of scope / explicitly skipped:**
 
@@ -312,7 +312,7 @@ SPDX-FileCopyrightText: 2026 Mohamed Hammad
 | M5 Feature Parity | 9 | 0 | 0 |
 | M6 LoongArch64 | 2 | 2 | 0 |
 | Host CLI | 6 | 0 | 0 |
-| SFRS Dual-Mode CLI | 17 | 0 | 0 |
+| CLI Standard Dual-Mode CLI | 17 | 0 | 0 |
 | Testing | 7 | 0 | 0 |
 | CI/CD | 12 | 0 | 0 |
 | Release Artifacts | 10 | 0 | 0 |

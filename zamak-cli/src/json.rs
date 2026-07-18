@@ -3,7 +3,7 @@
 
 //! Minimal JSON encoder (no external deps).
 //!
-//! Produces SFRS-compliant output: a single, complete JSON document,
+//! Produces CLI-Standard-compliant output: a single, complete JSON document,
 //! UTF-8 without BOM, snake_case property names, no trailing commas,
 //! no ANSI codes, no JSON comments. Pretty-printing uses 2-space
 //! indent for TTY consumption; compact form is used otherwise
@@ -61,7 +61,7 @@ impl Value {
     /// Filters `Value::Object` down to the named fields, recursively.
     /// Unknown fields are silently dropped. Non-object values are
     /// returned as-is. Implements `--fields a,b,c` projection
-    /// (SFRS §3.6).
+    /// (CLI Standard §3.6).
     pub fn project(&self, fields: &[String]) -> Self {
         match self {
             Value::Object(props) => Value::Object(

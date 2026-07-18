@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 Mohamed Hammad
 
-//! Structured errors and exit-code mapping per SFRS §3.2 / §3.5.
+//! Structured errors and exit-code mapping per the CLI Standard §3.2 / §3.5.
 //!
 //! The error envelope emitted on stderr in machine modes:
 //!
@@ -20,7 +20,7 @@
 use crate::json::{obj, Value};
 use crate::output::{Format, OutputPolicy};
 
-/// Canonical UPPER_SNAKE_CASE error codes (SFRS §3.5). Stable across
+/// Canonical UPPER_SNAKE_CASE error codes (CLI Standard §3.5). Stable across
 /// minor versions.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(dead_code)] // RateLimited / InternalError reserved for future network/internal paths
@@ -171,7 +171,7 @@ pub fn emit(policy: &OutputPolicy, command: &str, err: &CliError) -> i32 {
                 inner.push(("io_kind".to_string(), Value::str(k)));
             }
             let envelope = obj([("error", Value::Object(inner))]);
-            // SFRS §8.3: PowerShell parses each stderr line as a
+            // CLI Standard §8.3: PowerShell parses each stderr line as a
             // separate ErrorRecord — emit one line, never pretty.
             eprintln!("{}", envelope.to_compact());
         }
@@ -200,7 +200,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn exit_code_matches_sfrs_table() {
+    fn exit_code_matches_cli_standard_table() {
         assert_eq!(ErrorCode::Success.exit_code(), 0);
         assert_eq!(ErrorCode::General.exit_code(), 1);
         assert_eq!(ErrorCode::UsageError.exit_code(), 2);

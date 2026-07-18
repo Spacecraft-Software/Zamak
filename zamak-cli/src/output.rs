@@ -3,13 +3,13 @@
 
 //! Output-mode selection, JSON envelope, and color policy.
 //!
-//! Implements SFRS §4 (mode architecture) and §4.4 (color rules):
+//! Implements the CLI Standard §4 (mode architecture) and §4.4 (color rules):
 //!
 //! - Human mode → pretty text + optional ANSI color
 //! - JSON / JSONL / YAML / CSV / Explore → machine-readable
 //! - Precedence: explicit flag > env > TTY > fallback
 //! - `NO_COLOR` / `FORCE_COLOR` / `CLICOLOR` / `--color` chain
-//! - JSON envelope: `{metadata: {...}, data: ...}` (SFRS §4.3)
+//! - JSON envelope: `{metadata: {...}, data: ...}` (CLI Standard §4.3)
 
 use std::io::Write;
 
@@ -48,7 +48,7 @@ impl Format {
     }
 
     /// Parses the `<fmt>` token from `--format <fmt>`. `-E` is an
-    /// accepted alias for `explore` (see SFRS §5.1).
+    /// accepted alias for `explore` (see CLI Standard §5.1).
     pub fn parse(s: &str) -> Option<Format> {
         match s {
             "human" => Some(Format::Human),
@@ -67,7 +67,7 @@ impl Format {
     }
 }
 
-/// How color policy was resolved. Follows SFRS §4.4 precedence.
+/// How color policy was resolved. Follows the CLI Standard §4.4 precedence.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum ColorMode {
     #[default]
@@ -139,7 +139,7 @@ impl OutputPolicy {
 
     /// Emits a `data` payload in the negotiated format to stdout.
     /// Progress indicators and diagnostics must never pass through
-    /// this method (SFRS §3.6).
+    /// this method (CLI Standard §3.6).
     pub fn emit(&self, metadata: Value, data: Value) -> std::io::Result<()> {
         let data = self.project(data);
         let envelope = obj([("metadata", metadata), ("data", data)]);
@@ -148,7 +148,7 @@ impl OutputPolicy {
         match self.format {
             Format::Json => {
                 if self.color {
-                    // Per SFRS §4.4: ANSI codes MUST be suppressed in
+                    // Per CLI Standard §4.4: ANSI codes MUST be suppressed in
                     // all machine modes. Pretty-print for TTY but
                     // without color sequences.
                     writeln!(out, "{}", envelope.to_pretty())
@@ -214,7 +214,7 @@ impl OutputPolicy {
     }
 }
 
-/// Resolves the effective format from flags + env (SFRS §4.1).
+/// Resolves the effective format from flags + env (CLI Standard §4.1).
 fn resolve_format(explicit: Option<Format>, explicit_json: bool, env: &EnvSnapshot) -> Format {
     // 1. Explicit flag wins.
     if let Some(f) = explicit {
@@ -235,7 +235,7 @@ fn resolve_format(explicit: Option<Format>, explicit_json: bool, env: &EnvSnapsh
     }
 }
 
-/// Resolves the effective color decision (SFRS §4.4).
+/// Resolves the effective color decision (CLI Standard §4.4).
 fn resolve_color(mode: ColorMode, format: Format, env: &EnvSnapshot) -> bool {
     // Machine modes suppress ANSI unconditionally (§4.4).
     if format.is_machine() {
@@ -247,7 +247,7 @@ fn resolve_color(mode: ColorMode, format: Format, env: &EnvSnapshot) -> bool {
         ColorMode::Always => return true,
         ColorMode::Auto => {}
     }
-    // Env chain — FORCE_COLOR outranks NO_COLOR per SFRS §4.4.
+    // Env chain — FORCE_COLOR outranks NO_COLOR per the CLI Standard §4.4.
     if env.force_color {
         return true;
     }
@@ -287,7 +287,7 @@ impl Palette {
 }
 
 /// Writes a structured info-level diagnostic to stderr.
-/// Never touches stdout (SFRS §3.6, §4.2).
+/// Never touches stdout (CLI Standard §3.6, §4.2).
 pub fn emit_info(policy: &OutputPolicy, msg: &str) {
     if policy.quiet {
         return;

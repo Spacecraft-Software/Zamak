@@ -124,9 +124,10 @@ defect.
   ≤ 120 % of the Limine v10.x baseline. CI `size-gate` enforces
   this; baselines live inline in `.github/workflows/ci.yml`.
 
-## CLI: SFRS dual-mode contract
+## CLI: CLI Standard dual-mode contract
 
-`zamak-cli` conforms to `SS-SFRS-SPACECRAFT-SOFTWARE-CLI v1.0.0`:
+`zamak-cli` conforms to the Spacecraft Software Dual-Mode
+Self-Documenting CLI Standard (v1.0.0):
 
 - **Global flags** (every sub-command): `--json`, `--format <fmt>`,
   `--fields`, `--dry-run`, `--verbose`, `--quiet`, `--color`,
@@ -153,7 +154,7 @@ defect.
 - Default to NO trailing summaries; the user reads diffs.
 - In-tree tests only; no integration tests that require host state
   (use `zamak-test` harness for those).
-- Keep commits small and scoped — one SFRS-N or M-N item per commit
+- Keep commits small and scoped — one CLISTD-N or M-N item per commit
   when possible.
 - Every user-facing change updates `CHANGELOG.md` and `TODO.md` in
   the *same* commit (per `CONTRIBUTING.md`). Releases roll

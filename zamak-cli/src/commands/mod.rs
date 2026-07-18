@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Mohamed Hammad
 
 //! Sub-command implementations. Each one returns its `data` payload
-//! as a JSON `Value` so `OutputPolicy::emit` can wrap it in the SFRS
+//! as a JSON `Value` so `OutputPolicy::emit` can wrap it in the response
 //! envelope, plus any side effects (writes, prints) that its
 //! contract requires.
 

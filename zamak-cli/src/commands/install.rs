@@ -3,7 +3,7 @@
 
 //! `zamak install` — write stage1 MBR + stage2 binary (FR-CLI-001).
 //!
-//! SFRS compliance:
+//! CLI Standard compliance:
 //! - `--dry-run` emits the planned action without touching disk
 //! - Idempotent: re-running with the same inputs against an already-
 //!   installed target produces `CONFLICT` (exit 5) with the existing
