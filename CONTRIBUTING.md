@@ -7,7 +7,7 @@ SPDX-FileCopyrightText: 2026 Mohamed Hammad
 
 Thanks for your interest in ZAMAK — the Spacecraft Software ecosystem Rust
 rewrite of the Limine bootloader. This document is the human
-contributor on-ramp; `CLAUDE.md`, `AGENTS.md`, and `SKILL.md` cover
+contributor on-ramp; `AGENTS.md` and `SKILL.md` cover
 the machine / agent side.
 
 ## Ground rules
